@@ -1,0 +1,56 @@
+{
+  "name": "n8n-nodes-cadenzova",
+  "version": "0.1.0",
+  "description": "n8n nodes for Cadenzova: schedule and publish social posts, manage products and media, read results, and trigger workflows when posts publish or fail.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "cadenzova",
+    "social media",
+    "scheduler",
+    "instagram",
+    "pinterest",
+    "tiktok",
+    "linkedin",
+    "bluesky"
+  ],
+  "license": "MIT",
+  "homepage": "https://www.cadenzova.com/features/ai-agents",
+  "author": {
+    "name": "Cadenzova"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cadenzova/n8n-nodes-cadenzova.git"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-icons.mjs",
+    "dev": "tsc --watch",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build",
+    "test": "npm run build && node test/smoke.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/CadenzovaApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Cadenzova/Cadenzova.node.js",
+      "dist/nodes/CadenzovaTrigger/CadenzovaTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "n8n-workflow": "^1.82.0",
+    "typescript": "~5.6.3",
+    "@types/node": "^20.17.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
