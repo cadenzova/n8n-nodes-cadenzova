@@ -30,7 +30,7 @@ export class CadenzovaTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Cadenzova Trigger',
 		name: 'cadenzovaTrigger',
-		icon: 'file:cadenzova.png',
+		icon: { light: 'file:cadenzova.svg', dark: 'file:cadenzova.dark.svg' },
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
@@ -81,8 +81,9 @@ export class CadenzovaTrigger implements INodeType {
 				if (data.webhookId) {
 					try {
 						await cadenzovaTool.call(this, 'unsubscribe_webhook', { webhook_id: data.webhookId as string });
-					} catch {
-						// Already removed on the Cadenzova side: nothing left to clean up.
+					} catch (error) {
+						// Usually already removed on the Cadenzova side; nothing else to clean up.
+						this.logger.warn(`Cadenzova webhook ${String(data.webhookId)} could not be removed: ${(error as Error).message}`);
 					}
 				}
 				delete data.webhookId;

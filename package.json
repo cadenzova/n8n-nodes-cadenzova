@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-cadenzova",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n nodes for Cadenzova: schedule and publish social posts, manage products and media, read results, and trigger workflows when posts publish or fail.",
   "keywords": [
     "n8n-community-node-package",
@@ -17,7 +17,8 @@
   "license": "MIT",
   "homepage": "https://www.cadenzova.com/features/ai-agents",
   "author": {
-    "name": "Cadenzova"
+    "name": "Cadenzova",
+    "email": "support@cadenzova.com"
   },
   "repository": {
     "type": "git",

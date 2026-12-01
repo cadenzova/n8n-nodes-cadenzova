@@ -11,7 +11,7 @@ export class CadenzovaApi implements ICredentialType {
 
 	displayName = 'Cadenzova API';
 
-	icon: Icon = 'file:cadenzova.png';
+	icon: Icon = { light: 'file:cadenzova.svg', dark: 'file:cadenzova.dark.svg' };
 
 	documentationUrl = 'https://mcp.cadenzova.com/v1/docs';
 

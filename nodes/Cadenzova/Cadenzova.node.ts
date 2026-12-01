@@ -7,7 +7,7 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { cadenzovaTool, toJson, toList } from './GenericFunctions';
 
@@ -32,7 +32,7 @@ export class Cadenzova implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Cadenzova',
 		name: 'cadenzova',
-		icon: 'file:cadenzova.png',
+		icon: { light: 'file:cadenzova.svg', dark: 'file:cadenzova.dark.svg' },
 		group: ['output'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -222,7 +222,7 @@ export class Cadenzova implements INodeType {
 					{ displayName: 'First Comment', name: 'first_comment', type: 'string', default: '', description: 'Instagram first comment' },
 					{ displayName: 'Idempotency Key', name: 'idempotency_key', type: 'string', default: '', description: '8–64 letters, digits, - or _. Retrying with the same key never creates a second post.' },
 					{ displayName: 'Image Asset IDs', name: 'image_asset_ids', type: 'string', default: '', description: 'Comma-separated asset IDs from Media operations. Several = a carousel.' },
-					{ displayName: 'Per-Platform Captions (JSON)', name: 'captions', type: 'json', default: '{}', description: 'E.g. {"x": "Short version"}' },
+					{ displayName: 'Per-Platform Captions (JSON)', name: 'captions', type: 'json', default: '{}', description: 'E.g. {"x": "Short version"}.' },
 					{ displayName: 'Pinterest Board', name: 'pinterest_board', type: 'string', default: '' },
 					{ displayName: 'Pinterest Link', name: 'pinterest_link', type: 'string', default: '' },
 					{ displayName: 'Pinterest Title', name: 'pinterest_title', type: 'string', default: '' },
@@ -437,7 +437,10 @@ export class Cadenzova implements INodeType {
 					returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
 					continue;
 				}
-				throw error;
+				throw new NodeOperationError(this.getNode(), error as Error, {
+					itemIndex: i,
+					description: (error as NodeApiError).description ?? undefined,
+				});
 			}
 		}
 		return [returnData];
@@ -455,9 +458,9 @@ function postFromParams(this: IExecuteFunctions, i: number): IDataObject {
 	for (const k of ['video_asset_id', 'cover_asset_id', 'product_id', 'campaign_id', 'youtube_title', 'first_comment', 'alt_text']) {
 		if (f[k]) post[k] = f[k];
 	}
-	const captions = toJson(f.captions, 'Per-Platform Captions');
+	const captions = toJson(this.getNode(), f.captions, 'Per-Platform Captions');
 	if (Object.keys(captions).length) post.captions = captions;
-	if (f.tiktok) post.tiktok = toJson(f.tiktok, 'TikTok Settings');
+	if (f.tiktok) post.tiktok = toJson(this.getNode(), f.tiktok, 'TikTok Settings');
 	if (f.pinterest_board) {
 		post.pinterest = { board: f.pinterest_board, title: f.pinterest_title || undefined, link: f.pinterest_link || undefined };
 	}
@@ -518,11 +521,11 @@ async function buildCall(this: IExecuteFunctions, key: string, i: number): Promi
 		case 'product:get':
 			return ['get_product', { product_id: p('productId') }];
 		case 'product:create':
-			return ['create_product', { product: toJson(p('productJson'), 'Product') }];
+			return ['create_product', { product: toJson(this.getNode(), p('productJson'), 'Product') }];
 		case 'product:import':
 			return ['import_product', { url: p('productUrl') }];
 		case 'product:update':
-			return ['update_product', { product_id: p('productId'), changes: toJson(p('changesJson'), 'Changes') }];
+			return ['update_product', { product_id: p('productId'), changes: toJson(this.getNode(), p('changesJson'), 'Changes') }];
 
 		case 'analytics:performance':
 			return ['get_performance', { days: Math.min(Number(p('days')), 90) }];
@@ -535,7 +538,7 @@ async function buildCall(this: IExecuteFunctions, key: string, i: number): Promi
 			return ['get_job', { job_id: p('jobId') }];
 
 		case 'tool:run':
-			return [String(p('toolName')).trim(), toJson(p('toolArgs'), 'Arguments')];
+			return [String(p('toolName')).trim(), toJson(this.getNode(), p('toolArgs'), 'Arguments')];
 	}
 	throw new NodeOperationError(this.getNode(), `Unknown operation ${key}`, { itemIndex: i });
 }

@@ -2,7 +2,7 @@
   "node": "n8n-nodes-cadenzova.cadenzova",
   "nodeVersion": "1.0",
   "codexVersion": "1.0",
-  "categories": ["Marketing", "Communication"],
+  "categories": ["Marketing & Content", "Communication"],
   "resources": {
     "credentialDocumentation": [{ "url": "https://mcp.cadenzova.com/v1/docs" }],
     "primaryDocumentation": [{ "url": "https://github.com/cadenzova/n8n-nodes-cadenzova#readme" }]

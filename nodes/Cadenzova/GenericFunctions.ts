@@ -1,12 +1,13 @@
 import type {
 	IDataObject,
+	INode,
 	IExecuteFunctions,
 	IHookFunctions,
 	ILoadOptionsFunctions,
 	IWebhookFunctions,
 	JsonObject,
 } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
 type Ctx = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
 
@@ -48,12 +49,12 @@ export function toList(value: unknown): string[] {
 }
 
 /** A JSON parameter that may arrive as a string or an object. */
-export function toJson(value: unknown, field: string): IDataObject {
+export function toJson(node: INode, value: unknown, field: string): IDataObject {
 	if (value === undefined || value === null || value === '') return {};
 	if (typeof value === 'object') return value as IDataObject;
 	try {
 		return JSON.parse(String(value)) as IDataObject;
 	} catch {
-		throw new Error(`${field} must be valid JSON`);
+		throw new NodeOperationError(node, `${field} must be valid JSON`);
 	}
 }
